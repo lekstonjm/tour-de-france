@@ -24,9 +24,11 @@ Sur téléphone : ouvrir l'URL puis « Ajouter à l'écran d'accueil » (ou le b
 
 | Action | Tactile | Souris |
 | --- | --- | --- |
-| Tirer | glisser un doigt (index) dans la direction voulue | cliquer-glisser |
-| Puissance | vitesse du geste (mode *Pichenette*) ou longueur (mode *Précision*, dans Options) | idem |
-| Annuler un tir | garder le doigt immobile avant de le lever | idem |
+| Tirer (mode *Ressort*, par défaut) | tirer le doigt vers l'arrière comme le ressort d'un flipper, puis lâcher : la bille part à l'opposé | cliquer-tirer |
+| Tirer (mode *Pichenette*) | glisser vite un doigt dans la direction voulue | cliquer-glisser |
+| Puissance | tension du ressort, vitesse du geste (*Pichenette*) ou longueur du glissé (*Précision*) | idem |
+| Changer de mode | bouton en bas de l'écran ou Options | idem |
+| Annuler un tir | ramener le doigt au départ (*Ressort*) ou le garder immobile avant de lever (*Pichenette*) | idem |
 | Pivoter la caméra | deux doigts qui tournent, ou ⟲ ⟳ | clic droit + glisser |
 | Zoomer | pincer | molette |
 | Vue d'ensemble | ◎ ou toucher la mini-carte | idem |

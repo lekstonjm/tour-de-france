@@ -8,7 +8,7 @@ import { AI_LEVELS } from './game/ai.js';
 import { createEnvironment } from './scene/environment.js';
 import { buildTrack3D } from './scene/track3d.js';
 import { buildProps } from './scene/props.js';
-import { createMarble, createMarker, createAimArrow, JERSEYS } from './scene/pieces.js';
+import { createMarble, createMarker, createAimArrow, createSpring, JERSEYS } from './scene/pieces.js';
 import { CameraRig } from './scene/cameraRig.js';
 import { FlickInput } from './ui/input.js';
 import { Sound } from './ui/audio.js';
@@ -17,7 +17,7 @@ const $ = (s) => document.querySelector(s);
 
 // ---------- Réglages persistants ----------
 const settings = {
-  mode: localStorage.getItem('tdp-mode') || 'flick',
+  mode: localStorage.getItem('tdp-mode') || 'spring',
   penalty: localStorage.getItem('tdp-penalty') === '1',
   quality: localStorage.getItem('tdp-quality') || (Math.min(screen.width, screen.height) < 500 && devicePixelRatio > 2.5 ? 'low' : 'high'),
 };
@@ -111,7 +111,20 @@ function syncOptions() {
   $('#opt-sound').checked = sound.enabled;
   $('#opt-quality').value = settings.quality;
 }
-$('#opt-mode').onchange = (e) => { settings.mode = e.target.value; localStorage.setItem('tdp-mode', settings.mode); updateHint(); };
+const MODES = { spring: 'Ressort', flick: 'Pichenette', drag: 'Précision' };
+function setMode(m) {
+  settings.mode = m;
+  localStorage.setItem('tdp-mode', m);
+  $('#btn-mode').textContent = MODES[m];
+  updateHint();
+}
+$('#opt-mode').onchange = (e) => setMode(e.target.value);
+$('#btn-mode').onclick = () => {
+  const keys = Object.keys(MODES);
+  setMode(keys[(keys.indexOf(settings.mode) + 1) % keys.length]);
+  toast(`Mode ${MODES[settings.mode]}`, 900);
+};
+$('#btn-mode').textContent = MODES[settings.mode] || 'Ressort';
 $('#opt-penalty').onchange = (e) => { settings.penalty = e.target.value === '1'; localStorage.setItem('tdp-penalty', e.target.value); if (game) game.rules.extraPenalty = settings.penalty; };
 $('#opt-sound').onchange = (e) => sound.setEnabled(e.target.checked);
 $('#opt-quality').onchange = (e) => { settings.quality = e.target.value; localStorage.setItem('tdp-quality', settings.quality); applyQuality(); };
@@ -250,7 +263,8 @@ let fast = false;
 let resultsShown = false;
 const marker = createMarker();
 const aimArrow = createAimArrow();
-scene.add(marker, aimArrow);
+const spring = createSpring();
+scene.add(marker, aimArrow, spring);
 marker.visible = false;
 
 function startRace() {
@@ -300,9 +314,11 @@ function updateHint() {
   const h = $('#hint');
   if (!p || game.phase === 'over') { h.textContent = ''; return; }
   if (game.phase === 'aim') {
-    h.textContent = settings.mode === 'drag'
-      ? 'Glisse ton doigt : plus c\'est long, plus c\'est fort'
-      : 'Glisse vite ton doigt pour une pichenette';
+    h.textContent = settings.mode === 'spring'
+      ? 'Tire en arrière, puis lâche'
+      : settings.mode === 'drag'
+        ? 'Glisse : plus c\'est long, plus c\'est fort'
+        : 'Glisse vite le doigt';
   } else if (game.phase === 'ai') h.textContent = `${p.name} vise…`;
   else if (game.phase === 'rolling') h.textContent = '';
 }
@@ -347,6 +363,7 @@ function wireGame(g) {
   g.on('shot', (p, power) => {
     sound.flick(power);
     aimArrow.visible = false;
+    spring.visible = false;
     $('#power').classList.add('hidden');
     $('#swipe').classList.add('hidden');
     updateHint();
@@ -471,7 +488,15 @@ new FlickInput(canvas, camera, {
   canAim: () => !!game && !paused && game.phase === 'aim',
   ballPos: () => game.player.ball,
   onAim: (dir, power, scr) => {
-    showArrow(game.player.ball, dir, power);
+    const b = game.player.ball;
+    showArrow(b, dir, power);
+    spring.visible = settings.mode === 'spring';
+    if (spring.visible) {
+      spring.position.set(b.x - dir.x * 0.3, b.y - 0.15, b.z - dir.y * 0.3);
+      spring.rotation.set(0, Math.atan2(-dir.x, -dir.y), 0);
+      spring.scale.set(1, 1, 0.25 + power * 2.2);
+      spring.material.color.copy(aimArrow.material.color);
+    }
     $('#power').classList.remove('hidden');
     $('#power .fill').style.width = `${Math.round(power * 100)}%`;
     $('#swipe').classList.remove('hidden');
@@ -484,6 +509,7 @@ new FlickInput(canvas, camera, {
   },
   onCancel: () => {
     aimArrow.visible = false;
+    spring.visible = false;
     $('#power').classList.add('hidden');
     $('#swipe').classList.add('hidden');
   },

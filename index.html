@@ -31,6 +31,7 @@
             <button id="btn-rot-r" class="icon-btn" aria-label="Pivoter à droite">⟳</button>
           </div>
           <div id="hint">Glisse ton doigt pour donner une pichenette</div>
+          <button id="btn-mode" class="mode-btn" aria-label="Changer de mode de tir">Ressort</button>
           <button id="btn-fast" class="icon-btn" aria-label="Accélérer">⏩</button>
         </div>
         <div id="power" class="hidden"><div class="fill"></div></div>
@@ -80,13 +81,14 @@
         <div class="panel">
           <h2>Règles du jeu</h2>
           <ul class="rules">
-            <li>Chacun son tour, donne une <b>pichenette</b> à ta bille : pose le doigt et <b>glisse-le</b> dans la direction voulue. Plus le geste est rapide, plus la bille part fort.</li>
+            <li>Chacun son tour, lance ta bille. Mode <b>Ressort</b> (par défaut) : pose le doigt n'importe où et <b>tire vers l'arrière</b> comme le ressort d'un flipper, puis lâche : la bille part à l'opposé, d'autant plus fort que tu as tiré loin.</li>
+            <li>Mode <b>Pichenette</b> : <b>glisse</b> le doigt dans la direction voulue ; plus le geste est rapide, plus la bille part fort. Le bouton en bas de l'écran change de mode.</li>
             <li>Le circuit de sable a des <b>montées</b>, des <b>descentes</b>, des <b>virages</b> et des <b>tunnels</b>. Dans un virage pris trop vite, la bille grimpe le bourrelet&hellip;</li>
             <li>Si la bille <b>sort du circuit</b>, elle revient à sa place et le joueur <b>passe son tour</b>.</li>
             <li>Tu peux bousculer les billes adverses ! Une bille éjectée par un autre revient simplement à sa place.</li>
             <li>Le premier qui franchit la <b>ligne d'arrivée</b> gagne l'étape.</li>
             <li>Caméra : boutons ⟲ ⟳ ou deux doigts pour pivoter, pincer pour zoomer, ◎ pour la vue d'ensemble.</li>
-            <li>Pour annuler un tir, garde le doigt immobile un instant avant de le lever.</li>
+            <li>Pour annuler un tir : en mode Ressort, ramène le doigt à son point de départ ; en mode Pichenette, garde le doigt immobile un instant avant de le lever.</li>
           </ul>
           <div class="row end"><button class="primary" data-back>OK</button></div>
         </div>
@@ -98,6 +100,7 @@
           <h2>Options</h2>
           <label class="opt"><span>Mode de tir</span>
             <select id="opt-mode">
+              <option value="spring">Ressort / flipper (tirer vers l'arrière)</option>
               <option value="flick">Pichenette (vitesse du geste)</option>
               <option value="drag">Précision (longueur du glissé)</option>
             </select>

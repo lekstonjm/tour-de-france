@@ -91,3 +91,19 @@ export function createAimArrow() {
   mesh.visible = false;
   return mesh;
 }
+
+/** Ressort (mode flipper) : zigzag tiré derrière la bille, de longueur unitaire selon +z. */
+export function createSpring() {
+  const pts = [];
+  const turns = 9;
+  for (let i = 0; i <= turns * 2; i++) {
+    const z = i / (turns * 2);
+    const x = i === 0 || i === turns * 2 ? 0 : (i % 2 ? 0.16 : -0.16);
+    pts.push(new THREE.Vector3(x, 0, z));
+  }
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthTest: false }));
+  line.renderOrder = 11;
+  line.visible = false;
+  return line;
+}

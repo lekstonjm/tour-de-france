@@ -308,6 +308,14 @@ button.primary {
   gap: 10px;
 }
 .cam-btns { display: flex; gap: 6px; }
+.mode-btn {
+  height: 46px;
+  padding: 0 14px;
+  font-size: 0.85rem;
+  background: rgba(255, 248, 236, 0.85);
+  backdrop-filter: blur(6px);
+  flex: none;
+}
 #hint {
   flex: 1;
   text-align: center;
@@ -320,7 +328,7 @@ button.primary {
 #power {
   position: absolute;
   left: 50%;
-  bottom: calc(76px + var(--safe-b));
+  bottom: calc(84px + var(--safe-b));
   transform: translateX(-50%);
   width: min(60vw, 260px);
   height: 14px;
@@ -357,6 +365,11 @@ button.primary {
 }
 #toast small { display: block; font-size: 0.45em; letter-spacing: 0.08em; font-style: normal; }
 @keyframes pop { from { transform: translate(-50%, -50%) scale(0.4); opacity: 0; } }
+
+@media (max-width: 480px) {
+  #hint { font-size: 0.75rem; }
+  .cam-btns { gap: 4px; }
+}
 
 @media (orientation: landscape) and (max-height: 500px) {
   .title { margin-top: 2vh; }

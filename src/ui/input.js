@@ -3,7 +3,9 @@ import * as THREE from 'three';
 /**
  * Geste « pichenette » : un doigt glisse dans la direction du tir.
  *  - mode 'flick' : la puissance dépend de la vitesse du geste au relâchement ;
- *  - mode 'drag'  : la puissance dépend de la longueur du glissé (plus précis).
+ *  - mode 'drag'  : la puissance dépend de la longueur du glissé (plus précis) ;
+ *  - mode 'spring' : flipper — on tire un ressort invisible vers l'arrière,
+ *    la bille part à l'opposé, la puissance dépend de la tension.
  * Deux doigts : pincer pour zoomer, tourner pour pivoter la caméra.
  */
 export class FlickInput {
@@ -132,8 +134,11 @@ export class FlickInput {
       dir = new THREE.Vector2(r.x * dxs - f.x * dys, r.y * dxs - f.y * dys).normalize();
     }
     let power;
-    if (this.mode === 'drag') {
-      power = Math.min(1, len / (H * 0.38));
+    if (this.mode === 'spring') {
+      dir.negate(); // on tire vers l'arrière : la bille part dans l'autre sens
+      power = Math.min(1, (len - 12) / (H * 0.3));
+    } else if (this.mode === 'drag') {
+      power = Math.min(1, len / (H * 0.32));
     } else {
       // vitesse sur les ~100 dernières ms (en hauteurs d'écran par seconde)
       const sm = g.samples;
@@ -142,7 +147,7 @@ export class FlickInput {
       const p0 = sm[i0];
       const dt = Math.max(16, t - p0.t) / 1000;
       const v = Math.hypot(x - p0.x, y - p0.y) / H / dt;
-      power = Math.min(1, Math.pow(Math.max(0, v - 0.15) / 4.2, 1.1));
+      power = Math.min(1, Math.pow(Math.max(0, v - 0.1) / 2.6, 0.9));
       if (final && t - sm[sm.length - 1].t > 140) power = 0; // doigt arrêté avant de relâcher
     }
     return { dir, power, screen: { x0: s.x, y0: s.y, x, y } };
