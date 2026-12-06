@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#ff7a59" />
+    <meta name="description" content="Tour de Plage : le jeu de billes du Tour de France sur un circuit de sable, au coucher du soleil en Californie." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>Tour de Plage</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene"></canvas>
+
+      <!-- HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-top">
+          <button id="btn-pause" class="icon-btn" aria-label="Pause">❚❚</button>
+          <div id="turn-chip" class="chip"><span class="dot"></span><span class="name"></span><span class="sub"></span></div>
+          <canvas id="minimap" width="220" height="160" aria-label="Carte du circuit"></canvas>
+        </div>
+        <div id="progress"></div>
+        <div class="hud-bottom">
+          <div class="cam-btns">
+            <button id="btn-rot-l" class="icon-btn" aria-label="Pivoter à gauche">⟲</button>
+            <button id="btn-view" class="icon-btn" aria-label="Vue d'ensemble">◎</button>
+            <button id="btn-rot-r" class="icon-btn" aria-label="Pivoter à droite">⟳</button>
+          </div>
+          <div id="hint">Glisse ton doigt pour donner une pichenette</div>
+          <button id="btn-fast" class="icon-btn" aria-label="Accélérer">⏩</button>
+        </div>
+        <div id="power" class="hidden"><div class="fill"></div></div>
+        <svg id="swipe" class="hidden"><line x1="0" y1="0" x2="0" y2="0" /></svg>
+      </div>
+
+      <div id="toast" class="hidden"></div>
+
+      <!-- Menu principal -->
+      <section id="menu" class="screen">
+        <div class="title">
+          <div class="sun"></div>
+          <h1><span>Tour</span><span>de Plage</span></h1>
+          <p class="tagline">Pacific Coast Classic · le jeu de billes de l'été</p>
+        </div>
+        <div class="menu-btns">
+          <button class="big" id="btn-solo">Solo <small>contre l'IA</small></button>
+          <button class="big alt" id="btn-multi">Multijoueur <small>même écran</small></button>
+          <div class="row">
+            <button id="btn-rules">Règles</button>
+            <button id="btn-options">Options</button>
+            <button id="btn-install" class="hidden">Installer</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Préparation de la course -->
+      <section id="setup" class="screen hidden">
+        <div class="panel">
+          <h2 id="setup-title">Nouvelle course</h2>
+          <h3>Circuit</h3>
+          <div id="track-list" class="cards"></div>
+          <h3>Coureurs</h3>
+          <div id="player-list"></div>
+          <div class="row">
+            <button id="btn-add-player">+ Ajouter un coureur</button>
+          </div>
+          <div class="row end">
+            <button id="btn-setup-back">Retour</button>
+            <button id="btn-start" class="primary">C'est parti !</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Règles -->
+      <section id="rules" class="screen hidden">
+        <div class="panel">
+          <h2>Règles du jeu</h2>
+          <ul class="rules">
+            <li>Chacun son tour, donne une <b>pichenette</b> à ta bille : pose le doigt et <b>glisse-le</b> dans la direction voulue. Plus le geste est rapide, plus la bille part fort.</li>
+            <li>Le circuit de sable a des <b>montées</b>, des <b>descentes</b>, des <b>virages</b> et des <b>tunnels</b>. Dans un virage pris trop vite, la bille grimpe le bourrelet&hellip;</li>
+            <li>Si la bille <b>sort du circuit</b>, elle revient à sa place et le joueur <b>passe son tour</b>.</li>
+            <li>Tu peux bousculer les billes adverses ! Une bille éjectée par un autre revient simplement à sa place.</li>
+            <li>Le premier qui franchit la <b>ligne d'arrivée</b> gagne l'étape.</li>
+            <li>Caméra : boutons ⟲ ⟳ ou deux doigts pour pivoter, pincer pour zoomer, ◎ pour la vue d'ensemble.</li>
+            <li>Pour annuler un tir, garde le doigt immobile un instant avant de le lever.</li>
+          </ul>
+          <div class="row end"><button class="primary" data-back>OK</button></div>
+        </div>
+      </section>
+
+      <!-- Options -->
+      <section id="options" class="screen hidden">
+        <div class="panel">
+          <h2>Options</h2>
+          <label class="opt"><span>Mode de tir</span>
+            <select id="opt-mode">
+              <option value="flick">Pichenette (vitesse du geste)</option>
+              <option value="drag">Précision (longueur du glissé)</option>
+            </select>
+          </label>
+          <label class="opt"><span>Sortie de piste</span>
+            <select id="opt-penalty">
+              <option value="0">Retour à la place, tour perdu</option>
+              <option value="1">… et passe aussi le tour suivant</option>
+            </select>
+          </label>
+          <label class="opt"><span>Son</span><input type="checkbox" id="opt-sound" /></label>
+          <label class="opt"><span>Qualité graphique</span>
+            <select id="opt-quality">
+              <option value="high">Élevée</option>
+              <option value="low">Économie de batterie</option>
+            </select>
+          </label>
+          <div class="row end"><button class="primary" data-back>OK</button></div>
+        </div>
+      </section>
+
+      <!-- Pause -->
+      <section id="pause" class="screen hidden">
+        <div class="panel small">
+          <h2>Pause</h2>
+          <div class="col">
+            <button class="primary" id="btn-resume">Reprendre</button>
+            <button id="btn-pause-options">Options</button>
+            <button id="btn-restart">Recommencer</button>
+            <button id="btn-quit">Quitter la course</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Résultats -->
+      <section id="results" class="screen hidden">
+        <div class="panel">
+          <h2 id="results-title">Arrivée !</h2>
+          <ol id="podium"></ol>
+          <div class="row end">
+            <button id="btn-continue" class="hidden">Continuer pour les places</button>
+            <button id="btn-menu">Menu</button>
+            <button id="btn-again" class="primary">Rejouer</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
